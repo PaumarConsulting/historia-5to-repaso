@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <meta name="theme-color" content="#667eea"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <title>Repaso Historia – Tema 10</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 16px;
+    }
+    .container { max-width: 680px; margin: 0 auto; }
+
+    /* ── START ── */
+    #start-screen {
+      background: white; border-radius: 20px;
+      padding: 40px 32px; text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+    #start-screen h1 { font-size: clamp(1.5rem, 5vw, 2rem); color: #4a1d96; margin-bottom: 8px; }
+    #start-screen .subtitle { color: #6b7280; font-size: clamp(.95rem, 3vw, 1.1rem); margin-bottom: 24px; }
+    .topics {
+      background: #f5f3ff; border-radius: 14px; padding: 18px;
+      text-align: left; margin-bottom: 24px;
+    }
+    .topics h3 { color: #4a1d96; margin-bottom: 10px; font-size: .95rem; }
+    .topics li  { color: #374151; padding: 5px 0; font-size: .9rem; list-style: none; line-height: 1.4; }
+    .btn-start {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white; border: none; padding: 16px 40px;
+      font-size: 1.1rem; border-radius: 50px; cursor: pointer;
+      box-shadow: 0 4px 15px rgba(102,126,234,.4);
+      touch-action: manipulation; width: 100%; max-width: 320px;
+    }
+    .btn-start:active { transform: scale(.97); }
+
+    /* ── QUIZ ── */
+    #quiz-screen { display: none; }
+
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      color: white; font-size: .9rem; margin-bottom: 8px;
+    }
+    .score-chip {
+      background: rgba(255,255,255,.2); color: white;
+      padding: 5px 14px; border-radius: 20px; font-weight: 700; font-size: .95rem;
+    }
+
+    /* Progress bar */
+    .progress-bar-wrap {
+      background: rgba(255,255,255,.25); border-radius: 8px; height: 7px; margin-bottom: 10px;
+    }
+    .progress-bar { background: #fbbf24; border-radius: 8px; height: 7px; transition: width .4s; }
+
+    /* Dots */
+    .dots-row {
+      display: flex; flex-wrap: wrap; gap: 4px;
+      justify-content: center; margin-bottom: 12px;
+      padding: 0 2px;
+    }
+    .dot {
+      width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
+      border: 2px solid rgba(255,255,255,.35);
+      background: rgba(255,255,255,.18); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .58rem; font-weight: 700;
+      touch-action: manipulation; user-select: none;
+      transition: background .2s, border-color .2s, transform .15s;
+    }
+    .dot.current        { border-color: #fbbf24; box-shadow: 0 0 0 3px rgba(251,191,36,.35); transform: scale(1.18); }
+    .dot.answered-ok    { background: #10b981; border-color: #10b981; }
+    .dot.answered-wrong { background: #ef4444; border-color: #ef4444; }
+
+    /* Card */
+    .card {
+      background: white; border-radius: 18px; padding: 24px 22px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.14); margin-bottom: 12px;
+    }
+
+    .section-badge {
+      display: inline-block; background: #ede9fe; color: #6d28d9;
+      font-size: .72rem; font-weight: 600; border-radius: 20px;
+      padding: 3px 11px; margin-bottom: 10px; line-height: 1.6;
+    }
+    .q-type-badge {
+      display: inline-block; font-size: .68rem; font-weight: 600;
+      border-radius: 20px; padding: 3px 9px; margin-left: 6px; vertical-align: middle;
+    }
+    .badge-mc    { background:#dbeafe; color:#1d4ed8; }
+    .badge-tf    { background:#dcfce7; color:#15803d; }
+    .badge-fill  { background:#fef3c7; color:#b45309; }
+    .badge-match { background:#fce7f3; color:#9d174d; }
+
+    .question-text {
+      font-size: clamp(1rem, 3.5vw, 1.1rem); color: #1f2937; font-weight: 600;
+      margin-bottom: 20px; line-height: 1.55;
+    }
+
+    /* MC */
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .option-btn {
+      background: #f9fafb; border: 2px solid #e5e7eb; border-radius: 12px;
+      padding: 14px 16px; font-size: clamp(.9rem, 3vw, 1rem); color: #374151;
+      cursor: pointer; text-align: left; touch-action: manipulation;
+      min-height: 52px; line-height: 1.4; transition: background .15s, border-color .15s;
+    }
+    .option-btn:active:not(:disabled) { transform: scale(.98); }
+    .option-btn.correct   { background: #d1fae5 !important; border-color: #10b981 !important; color: #065f46 !important; }
+    .option-btn.incorrect { background: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+
+    /* TF */
+    .tf-options { display: flex; gap: 12px; }
+    .tf-btn {
+      flex: 1; padding: 16px 8px; font-size: clamp(.95rem, 3vw, 1.05rem); font-weight: 700;
+      border: 2px solid #e5e7eb; border-radius: 14px; cursor: pointer;
+      touch-action: manipulation; min-height: 56px; transition: background .15s;
+    }
+    .tf-btn.true-btn  { background: #eff6ff; color: #1d4ed8; }
+    .tf-btn.false-btn { background: #fff7ed; color: #c2410c; }
+    .tf-btn:active:not(:disabled) { transform: scale(.97); }
+    .tf-btn.correct   { background: #d1fae5 !important; border-color: #10b981 !important; color: #065f46 !important; }
+    .tf-btn.incorrect { background: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+
+    /* Fill */
+    .fill-wrap input {
+      width: 100%; padding: 14px 16px; font-size: 16px; /* 16px prevents iOS zoom */
+      border: 2px solid #d1d5db; border-radius: 12px; outline: none;
+      transition: border-color .2s; -webkit-appearance: none;
+    }
+    .fill-wrap input:focus { border-color: #7c3aed; }
+    .fill-wrap input.correct   { border-color: #10b981 !important; background: #d1fae5 !important; }
+    .fill-wrap input.incorrect { border-color: #ef4444 !important; background: #fee2e2 !important; }
+    .btn-check {
+      margin-top: 10px; background: #7c3aed; color: white; border: none;
+      padding: 14px; border-radius: 10px; font-size: 1rem; width: 100%;
+      cursor: pointer; touch-action: manipulation; min-height: 50px;
+    }
+    .btn-check:active { background: #6d28d9; }
+    .fill-hint { margin-top: 8px; color: #6b7280; font-size: .88rem; }
+
+    /* Match */
+    .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .match-item {
+      padding: 12px 10px; border: 2px solid #e5e7eb; border-radius: 10px;
+      font-size: clamp(.8rem, 2.8vw, .9rem); cursor: pointer;
+      touch-action: manipulation; transition: all .15s; text-align: center;
+      min-height: 50px; display: flex; align-items: center; justify-content: center;
+      line-height: 1.3;
+    }
+    .match-item.left-item  { background: #eff6ff; color: #1e40af; }
+    .match-item.right-item { background: #fdf4ff; color: #7e22ce; }
+    .match-item.selected   { border-color: #7c3aed; background: #ede9fe; transform: scale(1.03); }
+    .match-item.matched    { background: #d1fae5; border-color: #10b981; color: #065f46; cursor: default; }
+    .match-item.wrong      { background: #fee2e2; border-color: #ef4444; }
+
+    /* Feedback */
+    .feedback {
+      margin-top: 16px; padding: 13px 16px; border-radius: 12px;
+      font-size: clamp(.88rem, 3vw, .95rem); line-height: 1.5; display: none;
+    }
+    .feedback.correct-fb   { background: #d1fae5; color: #065f46; border-left: 4px solid #10b981; display: block; }
+    .feedback.incorrect-fb { background: #fee2e2; color: #991b1b; border-left: 4px solid #ef4444; display: block; }
+
+    /* Nav */
+    .nav-row {
+      display: grid; grid-template-columns: 1fr auto 1fr;
+      gap: 8px; align-items: stretch; margin-bottom: 12px;
+    }
+    .btn-nav {
+      padding: 0 10px; border: none; border-radius: 14px;
+      background: rgba(255,255,255,.2); color: white;
+      font-size: 1rem; font-weight: 600; cursor: pointer;
+      touch-action: manipulation; min-height: 52px;
+      transition: background .15s;
+    }
+    .btn-nav:active:not(:disabled) { background: rgba(255,255,255,.35); }
+    .btn-nav:disabled { opacity: .3; cursor: default; }
+
+    .btn-finish {
+      padding: 0 14px; border: none; border-radius: 14px;
+      background: #fbbf24; color: #78350f;
+      font-size: .88rem; font-weight: 700; cursor: pointer;
+      touch-action: manipulation; min-height: 52px; white-space: nowrap;
+    }
+    .btn-finish:active { background: #f59e0b; }
+
+    /* Results */
+    #result-screen {
+      display: none; background: white; border-radius: 20px;
+      padding: 36px 24px; text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+    .result-emoji { font-size: 4.5rem; margin-bottom: 12px; }
+    .result-title { font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 800; color: #4a1d96; margin-bottom: 6px; }
+    .result-score { font-size: clamp(1rem, 3.5vw, 1.3rem); color: #6b7280; margin-bottom: 20px; }
+    .result-bar-wrap { background: #f3f4f6; border-radius: 20px; height: 22px; margin-bottom: 22px; overflow: hidden; }
+    .result-bar      { height: 22px; border-radius: 20px; transition: width 1s; width: 0%; }
+    .result-msg      { font-size: clamp(.95rem, 3vw, 1.05rem); color: #374151; margin-bottom: 28px; line-height: 1.5; }
+    .btn-retry {
+      background: linear-gradient(135deg, #667eea, #764ba2); color: white;
+      border: none; padding: 14px 36px; font-size: 1.05rem;
+      border-radius: 50px; cursor: pointer; touch-action: manipulation;
+      width: 100%; max-width: 280px;
+    }
+    .btn-retry:active { transform: scale(.97); }
+    .review-panel   { text-align: left; margin-top: 24px; }
+    .review-panel h3 { color: #374151; margin-bottom: 12px; font-size: 1rem; }
+    .review-item {
+      padding: 12px 14px; border-radius: 10px; margin-bottom: 7px;
+      font-size: clamp(.82rem, 2.8vw, .9rem); border-left: 4px solid; cursor: pointer;
+      line-height: 1.4;
+    }
+    .review-item.ok      { background: #d1fae5; border-color: #10b981; }
+    .review-item.bad     { background: #fee2e2; border-color: #ef4444; }
+    .review-item.skipped { background: #f3f4f6; border-color: #9ca3af; color: #6b7280; }
+
+    /* Large phone / small tablet tweaks */
+    @media (max-width: 420px) {
+      body { padding: 10px; }
+      .card { padding: 18px 15px; }
+      #start-screen { padding: 28px 18px; }
+      .match-grid { gap: 7px; }
+      .tf-options { gap: 8px; }
+      .nav-row { gap: 6px; }
+    }
+    /* Stack TF vertically on very small screens */
+    @media (max-width: 320px) {
+      .tf-options { flex-direction: column; }
+      .match-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ═══ INICIO ═══ -->
+  <div id="start-screen">
+    <div style="font-size:2.8rem;margin-bottom:8px">📚</div>
+    <h1>Repaso: Tema 10</h1>
+    <p class="subtitle">Movimientos de Independencia en América</p>
+    <div class="topics">
+      <h3>📌 Temas que cubre este repaso:</h3>
+      <ul>
+        <li>🇺🇸 10.1 — Trece Colonias</li>
+        <li>🇭🇹 10.2 — Independencia de Haití</li>
+        <li>🌎 10.3 — Hispanoamérica independiente</li>
+        <li>⚔️  10.4 — Revoluc. y federaciones (Bolívar)</li>
+        <li>🗺️  10.5 — Nuevas naciones americanas</li>
+        <li>🇵🇷 10.6 — Puerto Rico y Cuba</li>
+      </ul>
+    </div>
+    <p style="color:#6b7280;font-size:.88rem;margin-bottom:22px">
+      30 preguntas · Navega con las flechas · ¡Puedes saltar y regresar!
+    </p>
+    <button class="btn-start" onclick="startQuiz()">¡Empezar repaso! 🚀</button>
+  </div>
+
+  <!-- ═══ QUIZ ═══ -->
+  <div id="quiz-screen">
+    <div class="top-bar">
+      <span id="q-counter" style="font-weight:600">1 / 30</span>
+      <span class="score-chip">⭐ <span id="score-display">0</span> pts</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+    </div>
+    <div class="dots-row" id="dots-row"></div>
+    <div class="card" id="question-card"></div>
+    <div class="nav-row">
+      <button class="btn-nav" id="btn-prev" onclick="goTo(current-1)">← Anterior</button>
+      <button class="btn-finish" onclick="showResults()">🏆 Terminar</button>
+      <button class="btn-nav" id="btn-next-nav" onclick="goTo(current+1)">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- ═══ RESULTADOS ═══ -->
+  <div id="result-screen">
+    <div class="result-emoji" id="result-emoji">🏆</div>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-score" id="result-score"></div>
+    <div class="result-bar-wrap">
+      <div class="result-bar" id="result-bar"></div>
+    </div>
+    <div class="result-msg" id="result-msg"></div>
+    <button class="btn-retry" onclick="restartQuiz()">🔄 Intentar de nuevo</button>
+    <div class="review-panel" id="review-panel"></div>
+  </div>
+
+</div>
+<script>
+// ════════════════════════════════════════
+//  BANCO DE PREGUNTAS
+// ════════════════════════════════════════
+const BANK = [
+  { section:"Tema 10.1 — Trece Colonias", type:"mc",
+    q:"¿Cuál fue la famosa protesta en la que colonos americanos arrojaron mercancía al mar para no pagar impuestos?",
+    opts:["La Batalla de Lexington","El Motín del Té","La Declaración de Derechos","La Ley del Timbre"],
+    ans:1, fb:"¡Correcto! El Motín del Té ocurrió en diciembre de 1773 en el puerto de Boston." },
+
+  { section:"Tema 10.1 — Trece Colonias", type:"tf",
+    q:"La Declaración de Independencia de las Trece Colonias fue firmada el 4 de julio de 1776.",
+    ans:true, fb:"¡Verdad! El 4 de julio de 1776 los líderes redactaron la Declaración de Independencia." },
+
+  { section:"Tema 10.1 — Trece Colonias", type:"mc",
+    q:"¿Qué país europeo ayudó a las Trece Colonias en su guerra contra Inglaterra?",
+    opts:["España","Portugal","Francia","Holanda"],
+    ans:2, fb:"Francia ayudó con un ejército de voluntarios para vencer a los ingleses." },
+
+  { section:"Tema 10.1 — Trece Colonias", type:"fill",
+    q:"Las Leyes de Navegación de ____ eran usadas por la Corona Británica para garantizar que los intereses de las colonias dependieran de ella.",
+    ans:["1712"], fb:"Las Leyes de Navegación de 1712 fueron una de las causas del descontento colonial." },
+
+  { section:"Tema 10.1 — Trece Colonias", type:"tf",
+    q:"La guerra de independencia de las Trece Colonias terminó en 1783.",
+    ans:true, fb:"Correcto. La independencia se logró en 1783, luego de años de conflicto." },
+
+  { section:"Tema 10.2 — Independencia de Haití", type:"mc",
+    q:"¿Quién fue el líder haitiano inspirado en los ideales de la Revolución Francesa que luchó por la independencia?",
+    opts:["Simón Bolívar","José Martí","Toussaint Louverture","Jean-Jacques Dessalines"],
+    ans:2, fb:"Toussaint Louverture se inspiró en la Revolución Francesa de 1789 y sus ideas de igualdad social y libertad." },
+
+  { section:"Tema 10.2 — Independencia de Haití", type:"fill",
+    q:"Haití declaró su independencia el 1 de enero de ____.",
+    ans:["1804"], fb:"El 1 de enero de 1804 se proclamó la independencia de Haití." },
+
+  { section:"Tema 10.2 — Independencia de Haití", type:"tf",
+    q:"España controlaba TODA la isla de La Española; Francia no tenía ningún territorio allí.",
+    ans:false, fb:"Falso. España controlaba el este y Francia el oeste (Saint Domingue), según el Tratado de Aranjuez." },
+
+  { section:"Tema 10.2 — Independencia de Haití", type:"mc",
+    q:"¿Cómo se llamaba la parte occidental de La Española bajo dominio francés?",
+    opts:["Santo Domingo","Saint Domingue","La Hispaniola","Saint Martin"],
+    ans:1, fb:"Saint Domingue era el nombre francés de la parte occidental de la isla, hoy conocida como Haití." },
+
+  { section:"Tema 10.3 — Hispanoamérica independiente", type:"mc",
+    q:"¿Cuál fue la causa EXTERNA que más detonó los movimientos de independencia en Hispanoamérica?",
+    opts:["El monopolio comercial de España","La pobreza de los criollos","La invasión de José Bonaparte a España en 1808","La Revolución Americana"],
+    ans:2, fb:"La invasión de José Bonaparte (hermano de Napoleón) a España en 1808 fue la principal causa externa." },
+
+  { section:"Tema 10.3 — Hispanoamérica independiente", type:"tf",
+    q:"Los criollos eran personas nacidas en América de padres españoles, y sentían que no se les daban oportunidades de poder en las colonias.",
+    ans:true, fb:"Correcto. Los criollos eran un grupo social marginado del poder político." },
+
+  { section:"Tema 10.3 — Hispanoamérica independiente", type:"mc",
+    q:"El monopolio comercial de España sobre sus colonias significaba que las colonias…",
+    opts:["Podían comerciar libremente con cualquier país","Solo podían comerciar a través de España","Fabricaban sus propios productos industriales","Exportaban a toda Europa sin restricciones"],
+    ans:1, fb:"El monopolio garantizaba el control absoluto del comercio, limitando el desarrollo económico colonial." },
+
+  { section:"Tema 10.4 — Simón Bolívar y la Gran Colombia", type:"mc",
+    q:"¿Cómo se llamaba la gran federación que soñaba crear Simón Bolívar uniendo Venezuela, Colombia, Ecuador y Panamá?",
+    opts:["La Gran Nación","La Gran Colombia","Los Estados Unidos del Sur","La República Bolivariana"],
+    ans:1, fb:"La Gran Colombia fue el sueño de Bolívar: una sola nación poderosa para el continente." },
+
+  { section:"Tema 10.4 — Simón Bolívar y la Gran Colombia", type:"fill",
+    q:"Venezuela declaró su independencia en julio de ____.",
+    ans:["1811"], fb:"Venezuela declaró su independencia en julio de 1811, estableciendo el primer Gobierno republicano." },
+
+  { section:"Tema 10.4 — Simón Bolívar y la Gran Colombia", type:"tf",
+    q:"La Gran Colombia duró para siempre y nunca se dividió en países separados.",
+    ans:false, fb:"Falso. Las tensiones entre federalistas y centralistas causaron su ruptura en 1831." },
+
+  { section:"Tema 10.4 — Simón Bolívar y la Gran Colombia", type:"mc",
+    q:"¿En qué congreso fue elegido Bolívar como primer presidente de la Gran Colombia?",
+    opts:["Congreso de Caracas","Congreso de Bogotá","Congreso de Cúcuta","Congreso de Lima"],
+    ans:2, fb:"El Congreso de Cúcuta en 1821 aprobó la constitución y nombró a Bolívar primer presidente." },
+
+  { section:"Tema 10.5 — Nuevas naciones americanas", type:"mc",
+    q:"¿Quién es conocido como el Padre de la Patria dominicana?",
+    opts:["José Martí","Toussaint Louverture","Juan Pablo Duarte","Simón Bolívar"],
+    ans:2, fb:"Juan Pablo Duarte lideró el movimiento que proclamó la independencia dominicana en 1844." },
+
+  { section:"Tema 10.5 — Nuevas naciones americanas", type:"tf",
+    q:"Chile se independizó oficialmente el 12 de febrero de 1818.",
+    ans:true, fb:"Correcto. Bernardo O'Higgins y José de San Martín fueron sus principales líderes." },
+
+  { section:"Tema 10.5 — Nuevas naciones americanas", type:"mc",
+    q:"¿En qué batalla de 1824 se logró la independencia definitiva del Perú?",
+    opts:["Batalla de Carabobo","Batalla de Ayacucho","Batalla de Chacabuco","Batalla de Maipú"],
+    ans:1, fb:"La Batalla de Ayacucho, el 9 de diciembre de 1824, terminó con la dominación española en América del Sur." },
+
+  { section:"Tema 10.5 — Nuevas naciones americanas", type:"fill",
+    q:"En México, el movimiento independentista fue liderado por el cura Miguel ____ y por José María Morelos.",
+    ans:["hidalgo","Hidalgo"], fb:"Miguel Hidalgo y Costilla fue el líder del grito de independencia en México." },
+
+  { section:"Tema 10.5 — Nuevas naciones americanas", type:"mc",
+    q:"¿Quién fue el líder del movimiento independentista de Uruguay?",
+    opts:["Simón Bolívar","José de San Martín","José Gervasio Artigas","Bernardo O'Higgins"],
+    ans:2, fb:"José Gervasio Artigas fue el líder del movimiento independentista uruguayo." },
+
+  { section:"Tema 10.5 — Nuevas naciones americanas", type:"mc",
+    q:"Las Provincias Unidas del Centro de América (1823) se separaron en varios países. ¿Cuál NO es uno de ellos?",
+    opts:["Guatemala","Honduras","Venezuela","Costa Rica"],
+    ans:2, fb:"Venezuela es de Suramérica. Las Provincias Unidas se dividieron en Guatemala, El Salvador, Honduras, Nicaragua y Costa Rica." },
+
+  { section:"Tema 10.6 — Puerto Rico y Cuba", type:"mc",
+    q:"¿Cómo se llamó el levantamiento por la independencia de Puerto Rico el 23 de septiembre de 1868?",
+    opts:["El Grito de Yara","El Grito de Lares","La Batalla de San Juan","La Revolución de Ponce"],
+    ans:1, fb:"El Grito de Lares fue el primer gran levantamiento armado por la independencia de Puerto Rico." },
+
+  { section:"Tema 10.6 — Puerto Rico y Cuba", type:"tf",
+    q:"El Grito de Yara fue el inicio de la primera guerra de independencia de Cuba, en 1868.",
+    ans:true, fb:"Correcto. El 10 de octubre de 1868 comenzó la guerra con el Grito de Yara." },
+
+  { section:"Tema 10.6 — Puerto Rico y Cuba", type:"mc",
+    q:"¿Qué tratado terminó la primera guerra de independencia de Cuba en 1878?",
+    opts:["Tratado de Aranjuez","Paz de Zanjón","Tratado de París","Acuerdo de Madrid"],
+    ans:1, fb:"La Paz de Zanjón (1878) terminó la guerra sin garantizar la independencia ni abolir la esclavitud." },
+
+  { section:"Tema 10.6 — Puerto Rico y Cuba", type:"fill",
+    q:"José ____ fue el poeta y patriota cubano que en 1892 fundó el Partido Revolucionario Cubano.",
+    ans:["martí","Martí"], fb:"José Martí fue escritor, poeta y líder patriota. Fundó el PRC en 1892." },
+
+  { section:"Tema 10.6 — Puerto Rico y Cuba", type:"mc",
+    q:"Después de la guerra de 1898, ¿a qué país fueron cedidas Puerto Rico, Cuba y las Filipinas?",
+    opts:["Francia","Gran Bretaña","Estados Unidos","Portugal"],
+    ans:2, fb:"En 1898, España fue vencida y cedió Puerto Rico, Cuba y las Filipinas a los Estados Unidos." },
+
+  { section:"Tema 10.6 — Puerto Rico y Cuba", type:"tf",
+    q:"La Confederación Antillana buscaba unir a Puerto Rico, Cuba y la República Dominicana.",
+    ans:true, fb:"Correcto. La Confederación Antillana buscaba la unidad de las tres islas para lograr la independencia." },
+
+  { section:"¡Empareja! — Personajes y países", type:"match",
+    q:"Toca para emparejar cada líder con su país o movimiento:",
+    pairs:[
+      { left:"Toussaint Louverture", right:"Haití" },
+      { left:"Simón Bolívar",        right:"Gran Colombia" },
+      { left:"Juan Pablo Duarte",    right:"Rep. Dominicana" },
+      { left:"José Martí",           right:"Cuba" },
+    ],
+    fb:"¡Bien hecho! Cada uno de estos líderes fue clave en la independencia de su país." },
+
+  { section:"Tema 10.3 — Hispanoamérica independiente", type:"tf",
+    q:"Fernando VII fue el rey español que fue reemplazado por José Bonaparte (hermano de Napoleón) en 1808.",
+    ans:true, fb:"Correcto. La destitución de Fernando VII desató las guerras de independencia en América." },
+
+  { section:"Tema 10.3 — Hispanoamérica independiente", type:"mc",
+    q:"¿Cómo se llamaban los hijos de españoles nacidos en América que lideraron muchos movimientos independentistas?",
+    opts:["Peninsulares","Mestizos","Criollos","Mulatos"],
+    ans:2, fb:"Los criollos —hijos de españoles nacidos en América— lideraron muchos de estos movimientos por la independencia." },
+];
+
+// ════════════════════════════════════════
+//  ESTADO
+// ════════════════════════════════════════
+let questions = [], current = 0, score = 0, states = [];
+
+function shuffle(arr) { return arr.slice().sort(() => Math.random() - .5); }
+
+function startQuiz() {
+  questions = shuffle(BANK);
+  current = 0; score = 0;
+  states = questions.map(q => ({
+    answered: false, correct: null, data: null,
+    shuffledOpts:    q.type === 'mc'    ? shuffle(q.opts.map((t,i) => ({text:t,orig:i}))) : null,
+    matchLeftOrder:  q.type === 'match' ? shuffle(q.pairs.map(p => p.left))  : null,
+    matchRightOrder: q.type === 'match' ? shuffle(q.pairs.map(p => p.right)) : null,
+    matchLeftSel: null, matchedPairs: [],
+  }));
+  document.getElementById('start-screen').style.display  = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display   = 'block';
+  buildDots(); renderQuestion();
+}
+
+function restartQuiz() {
+  document.getElementById('result-screen').style.display = 'none';
+  startQuiz();
+}
+
+// ── Dots ──
+function buildDots() {
+  document.getElementById('dots-row').innerHTML =
+    questions.map((_,i) =>
+      `<div class="dot" id="dot-${i}" onclick="goTo(${i})" title="P${i+1}">${i+1}</div>`
+    ).join('');
+}
+function updateDots() {
+  questions.forEach((_,i) => {
+    const d = document.getElementById(`dot-${i}`);
+    d.className = 'dot';
+    const st = states[i];
+    if (st.answered) d.classList.add(st.correct ? 'answered-ok' : 'answered-wrong');
+    if (i === current) d.classList.add('current');
+  });
+}
+
+// ── Navigation ──
+function goTo(index) {
+  if (index < 0 || index >= questions.length) return;
+  current = index; renderQuestion();
+}
+
+// ════════════════════════════════════════
+//  RENDER
+// ════════════════════════════════════════
+function renderQuestion() {
+  const q = questions[current], st = states[current], total = questions.length;
+  document.getElementById('q-counter').textContent = `${current+1} / ${total}`;
+  document.getElementById('score-display').textContent = score;
+  document.getElementById('progress-bar').style.width =
+    `${(states.filter(s=>s.answered).length / total) * 100}%`;
+  document.getElementById('btn-prev').disabled     = current === 0;
+  document.getElementById('btn-next-nav').disabled = current === total - 1;
+  updateDots();
+
+  const typeBadge = {mc:'Opción múltiple',tf:'Verdadero / Falso',fill:'Completar',match:'Emparejar'};
+  const typeCls   = {mc:'badge-mc',tf:'badge-tf',fill:'badge-fill',match:'badge-match'};
+
+  let html = `
+    <div style="margin-bottom:10px">
+      <span class="section-badge">${q.section}</span>
+      <span class="q-type-badge ${typeCls[q.type]}">${typeBadge[q.type]}</span>
+    </div>
+    <div class="question-text">${q.q}</div>
+  `;
+  html += st.answered ? renderReadonly(q,st) : renderInteractive(q,st);
+  if (st.answered) {
+    const cls = st.correct ? 'correct-fb' : 'incorrect-fb';
+    html += `<div class="feedback ${cls}">${st.correct?'✅':'❌'} ${q.fb}</div>`;
+  } else {
+    html += `<div class="feedback" id="feedback"></div>`;
+  }
+  document.getElementById('question-card').innerHTML = html;
+
+  // Restore in-progress match
+  if (q.type === 'match' && !st.answered) {
+    st.matchedPairs.forEach(p => {
+      const li = st.matchLeftOrder.indexOf(p.left);
+      const ri = st.matchRightOrder.indexOf(p.right);
+      document.getElementById(`ML${li}`)?.classList.add('matched');
+      document.getElementById(`MR${ri}`)?.classList.add('matched');
+    });
+    if (st.matchLeftSel !== null)
+      document.getElementById(`ML${st.matchLeftSel}`)?.classList.add('selected');
+  }
+}
+
+function renderInteractive(q, st) {
+  let h = '';
+  if (q.type === 'mc') {
+    h += '<div class="options">';
+    st.shuffledOpts.forEach(({text,orig}) => {
+      h += `<button class="option-btn" onclick="answerMC(${orig})">${text}</button>`;
+    });
+    h += '</div>';
+  }
+  if (q.type === 'tf') {
+    h += `<div class="tf-options">
+      <button class="tf-btn true-btn"  onclick="answerTF(true)">✅ Verdadero</button>
+      <button class="tf-btn false-btn" onclick="answerTF(false)">❌ Falso</button>
+    </div>`;
+  }
+  if (q.type === 'fill') {
+    h += `<div class="fill-wrap">
+      <input type="text" id="fill-input" placeholder="Escribe tu respuesta aquí..."
+             onkeydown="if(event.key==='Enter')checkFill()" autocomplete="off" autocorrect="off" spellcheck="false"/>
+      <button class="btn-check" onclick="checkFill()">Verificar ✓</button>
+    </div>`;
+  }
+  if (q.type === 'match') {
+    const lefts = st.matchLeftOrder, rights = st.matchRightOrder;
+    h += '<div class="match-grid">';
+    for (let i = 0; i < Math.max(lefts.length, rights.length); i++) {
+      h += lefts[i]  ? `<div class="match-item left-item"  id="ML${i}" onclick="selectMatch('L',${i})">${lefts[i]}</div>`  : '<div></div>';
+      h += rights[i] ? `<div class="match-item right-item" id="MR${i}" onclick="selectMatch('R',${i})">${rights[i]}</div>` : '<div></div>';
+    }
+    h += '</div>';
+  }
+  return h;
+}
+
+function renderReadonly(q, st) {
+  let h = '';
+  if (q.type === 'mc') {
+    h += '<div class="options">';
+    st.shuffledOpts.forEach(({text,orig}) => {
+      const cls = orig===q.ans ? 'correct' : (orig===st.data.chosen ? 'incorrect' : '');
+      h += `<button class="option-btn ${cls}" disabled>${text}</button>`;
+    });
+    h += '</div>';
+  }
+  if (q.type === 'tf') {
+    const { chosen } = st.data;
+    const tc = q.ans===true  ? 'correct' : (chosen===true  ? 'incorrect' : '');
+    const fc = q.ans===false ? 'correct' : (chosen===false ? 'incorrect' : '');
+    h += `<div class="tf-options">
+      <button class="tf-btn true-btn  ${tc}" disabled>✅ Verdadero</button>
+      <button class="tf-btn false-btn ${fc}" disabled>❌ Falso</button>
+    </div>`;
+  }
+  if (q.type === 'fill') {
+    const {text,ok} = st.data;
+    h += `<div class="fill-wrap">
+      <input type="text" value="${text.replace(/"/g,'&quot;')}" class="${ok?'correct':'incorrect'}" disabled/>
+      ${!ok ? `<p class="fill-hint">Respuesta correcta: <strong>${q.ans[0]}</strong></p>` : ''}
+    </div>`;
+  }
+  if (q.type === 'match') {
+    h += '<div class="match-grid">';
+    st.data.pairs.forEach(p => {
+      h += `<div class="match-item matched">${p.left}</div>`;
+      h += `<div class="match-item matched">${p.right}</div>`;
+    });
+    h += '</div>';
+  }
+  return h;
+}
+
+// ════════════════════════════════════════
+//  RESPUESTAS
+// ════════════════════════════════════════
+function answerMC(chosen) {
+  const q = questions[current], st = states[current];
+  if (st.answered) return;
+  const ok = chosen === q.ans;
+  st.answered = true; st.correct = ok; st.data = {chosen};
+  if (ok) score++;
+  document.getElementById('score-display').textContent = score;
+  updateDots(); renderQuestion();
+}
+
+function answerTF(chosen) {
+  const q = questions[current], st = states[current];
+  if (st.answered) return;
+  const ok = chosen === q.ans;
+  st.answered = true; st.correct = ok; st.data = {chosen};
+  if (ok) score++;
+  document.getElementById('score-display').textContent = score;
+  updateDots(); renderQuestion();
+}
+
+function checkFill() {
+  const q = questions[current], st = states[current];
+  if (st.answered) return;
+  const input = document.getElementById('fill-input');
+  if (!input) return;
+  const val = input.value.trim().toLowerCase();
+  const ok  = q.ans.some(a => val === a.toLowerCase() || (val.length > 2 && val.includes(a.toLowerCase())));
+  st.answered = true; st.correct = ok; st.data = {text: input.value.trim(), ok};
+  if (ok) score++;
+  document.getElementById('score-display').textContent = score;
+  updateDots(); renderQuestion();
+}
+
+function selectMatch(side, idx) {
+  const q = questions[current], st = states[current];
+  if (st.answered) return;
+  const lefts = st.matchLeftOrder, rights = st.matchRightOrder;
+
+  if (side === 'L') {
+    const el = document.getElementById(`ML${idx}`);
+    if (!el || el.classList.contains('matched')) return;
+    if (st.matchLeftSel !== null && st.matchLeftSel !== idx)
+      document.getElementById(`ML${st.matchLeftSel}`)?.classList.remove('selected');
+    st.matchLeftSel = idx;
+    el.classList.add('selected');
+  } else {
+    if (st.matchLeftSel === null) return;
+    const rightEl = document.getElementById(`MR${idx}`);
+    if (!rightEl || rightEl.classList.contains('matched')) return;
+    const leftVal  = lefts[st.matchLeftSel];
+    const rightVal = rights[idx];
+    const pair     = q.pairs.find(p => p.left === leftVal);
+    const ok       = pair && pair.right === rightVal;
+    const leftEl   = document.getElementById(`ML${st.matchLeftSel}`);
+    if (ok) {
+      leftEl?.classList.remove('selected'); leftEl?.classList.add('matched');
+      rightEl.classList.add('matched');
+      st.matchedPairs.push({left:leftVal, right:rightVal});
+      st.matchLeftSel = null;
+      if (st.matchedPairs.length === q.pairs.length) {
+        st.answered = true; st.correct = true;
+        st.data = {pairs:[...st.matchedPairs]};
+        score++;
+        document.getElementById('score-display').textContent = score;
+        updateDots();
+        const fb = document.getElementById('feedback');
+        if (fb) { fb.className='feedback correct-fb'; fb.textContent='✅ '+q.fb; }
+      }
+    } else {
+      leftEl?.classList.add('wrong'); rightEl.classList.add('wrong');
+      setTimeout(() => {
+        leftEl?.classList.remove('wrong','selected');
+        rightEl.classList.remove('wrong');
+        st.matchLeftSel = null;
+      }, 700);
+    }
+  }
+}
+
+// ════════════════════════════════════════
+//  RESULTADOS
+// ════════════════════════════════════════
+function showResults() {
+  document.getElementById('quiz-screen').style.display   = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  const total = questions.length;
+  const answered = states.filter(s=>s.answered).length;
+  const pct = Math.round((score/total)*100);
+  let emoji,title,msg,color;
+  if      (pct>=90){emoji='🏆';title='¡Increíble!';        color='#10b981';msg='¡Eres una experta en Historia! ¡Sigue así!';}
+  else if (pct>=70){emoji='⭐';title='¡Muy bien!';          color='#f59e0b';msg='¡Buen trabajo! Repasa los temas que fallaste.';}
+  else if (pct>=50){emoji='💪';title='¡Buen esfuerzo!';    color='#3b82f6';msg='Vas por buen camino. Lee de nuevo los temas que te costaron.';}
+  else             {emoji='📖';title='¡Sigue practicando!';color='#ef4444';msg='No te rindas. Repasa el Tema 10 y vuelve a intentarlo. ¡Tú puedes!';}
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-score').textContent =
+    `${score} de ${total} correctas (${pct}%)  ·  ${answered}/${total} contestadas`;
+  document.getElementById('result-msg').textContent = msg;
+  const bar = document.getElementById('result-bar');
+  bar.style.background = color;
+  setTimeout(()=>{ bar.style.width = pct+'%'; }, 100);
+
+  const panel = document.getElementById('review-panel');
+  panel.innerHTML = '<h3>📋 Resumen por pregunta:</h3>';
+  questions.forEach((q,i) => {
+    const st = states[i];
+    const [cls,icon,label] = !st.answered
+      ? ['skipped','⏭️','Omitida']
+      : st.correct ? ['ok','✅','Correcta'] : ['bad','❌','Incorrecta'];
+    const preview = q.q.length>70 ? q.q.slice(0,70)+'…' : q.q;
+    panel.innerHTML +=
+      `<div class="review-item ${cls}" onclick="goBackTo(${i})">
+        ${icon} <strong>P${i+1} — ${label}:</strong> ${preview}
+      </div>`;
+  });
+}
+
+function goBackTo(index) {
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display   = 'block';
+  current = index; renderQuestion();
+}
+</script>
+</body>
+</html>
